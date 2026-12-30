@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tiger Games</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#10131c;color:#e8ecf5;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 8px;
+ max-width:440px;margin:0 auto}
+#content{max-width:440px;margin:0 auto;padding:8px 16px 40px;font-size:14px;line-height:1.6}
+#content h1{font-size:20px;margin:22px 0 8px}
+#content h2{font-size:16px;margin:20px 0 6px;color:#9fb0d0}
+#content p,#content li{opacity:.72}
+#content ul{padding-left:18px;margin:6px 0}
+hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:22px 0}
+nav a{color:#7fa6ff;text-decoration:none;font-size:13px;margin-right:14px}
+nav a:hover{text-decoration:underline}
+footer{font-size:12px;opacity:.4;padding-top:14px}
+.panel{display:none;background:#151927;border-radius:10px;padding:12px 14px;margin-top:12px}
+.panel:target{display:block}
+#hud{display:flex;justify-content:space-between;width:100%;font-size:15px;opacity:.9}
+#hud b{color:#7ee787}
+canvas{background:#171b28;border-radius:14px;display:block;touch-action:none;
+ box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#foot{font-size:12px;opacity:.45;text-align:center}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+ background:rgba(8,10,16,.82);flex-direction:column;gap:14px;z-index:5}
+#over h2{margin:0;font-size:24px}
+#over p{margin:0;opacity:.7;font-size:15px}
+button{background:#3d6bff;color:#fff;border:0;padding:12px 26px;border-radius:10px;
+ font-size:16px;cursor:pointer}
+button:active{transform:scale(.97)}
+.btn-bonus{
+ background:linear-gradient(135deg,#f7b500,#ff6b00);
+ color:#fff;border:0;padding:12px 26px;border-radius:10px;
+ font-size:16px;cursor:pointer;font-weight:700;
+ box-shadow:0 4px 16px rgba(247,181,0,.35)}
+.btn-bonus:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<script>
+var tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+var tgUser=(tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:{};
+
+// ── Link da oferta: clickid = id do Telegram, sub10 = etiqueta do anúncio (?startapp=) ──
+var _label=(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
+function offerLink(def){
+  var p=new URLSearchParams({"key": "2a15904e5b6a4cc899563628a1cd2722", "utm_medium": "binom", "utm_source": "adnet", "utm_campaign": "Mondiad"});
+  if(tgUser.id){p.set('clickid',tgUser.id);p.set('subid',tgUser.id);}
+  p.set('sub10',_label||def);
+  return 'https://bonusmax.online/click?'+p.toString();
+}
+function saveUser(bot){
+  return fetch('https://tiger-games-users.vikavalik7.workers.dev/save',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_id:tgUser.id,username:tgUser.username||'',bot:bot})
+  }).catch(function(){});
+}
+function openBonus(){tg.openLink(offerLink('tiger_games_game'));}
+if(new URLSearchParams(window.location.search).get('a')==='2'){
+  // modo 2: vai direto para a oferta
+  var _done=false;
+  var _go=function(){ if(!_done){ _done=true; window.location.replace(offerLink('tiger_games_casino')); } };
+  if(tgUser.id){ saveUser('tiger_games_casino').then(_go); setTimeout(_go,1500); } else { _go(); }
+} else if(tgUser.id){
+  saveUser('tiger_games');
+}
+</script>
+
+<div id="wrap">
+  <div id="hud"><span>Pontos: <b id="score">0</b></span><span id="lvl">Jogada: <b id="shots">0</b></span></div>
+  <canvas id="c"></canvas>
+  <div id="foot">Toque na tela para atirar. Junte 3 ou mais bolhas da mesma cor.</div>
+</div>
+<div id="over">
+  <h2 id="ot"></h2>
+  <p id="op"></p>
+  <button id="rst">Jogar de novo</button>
+  <button class="btn-bonus" onclick="openBonus()">🎁 Pegar meu bônus</button>
+</div>
+
+<div id="content">
+  <h1>Tiger Games: o clássico jogo de estourar bolhas</h1>
+  <p>Tiger Games é um quebra-cabeça gratuito em que você junta bolhas da mesma cor. O jogo abre
+  direto no Telegram, sem baixar nada. Você aprende em poucos segundos e joga pelo tempo que quiser.</p>
+
+  <h2>Como jogar</h2>
+  <ul>
+    <li>Aponte com o dedo ou o mouse: a linha de mira aparece na tela.</li>
+    <li>Toque ou clique para atirar a bolha.</li>
+    <li>Junte três ou mais bolhas da mesma cor para estourá-las.</li>
+    <li>As bolhas que perdem a ligação com o topo caem e valem pontos extras.</li>
+    <li>A cada seis jogadas, uma nova linha aparece no topo. Não deixe as bolhas chegarem à linha pontilhada.</li>
+  </ul>
+
+  <h2>Dicas para iniciantes</h2>
+  <p>Use as paredes laterais para alcançar bolhas escondidas. Tente derrubar primeiro as bolhas que
+  sustentam as outras: uma boa jogada pode limpar boa parte da tela. Fique de olho na cor da próxima
+  bolha, no canto inferior esquerdo, e planeje duas jogadas à frente.</p>
+
+  <nav>
+    <a href="#about">Sobre</a>
+    <a href="#privacy">Privacidade</a>
+    <a href="#terms">Termos</a>
+    <a href="#contacts">Contato</a>
+  </nav>
+
+  <div class="panel" id="about">
+    <b>Sobre.</b> Tiger Games é um jogo casual que abre com um toque e funciona no celular e no computador.
+  </div>
+  <div class="panel" id="privacy">
+    <b>Política de privacidade.</b> Ao abrir o jogo no Telegram, guardamos o seu ID e o seu nome de usuário
+    do Telegram para enviar mensagens do bot. Se você abrir uma oferta de parceiro, o seu ID do Telegram é
+    enviado no link para medir o acesso. Para não receber mais mensagens, basta bloquear o bot.
+  </div>
+  <div class="panel" id="terms">
+    <b>Termos de uso.</b> O jogo de bolhas é gratuito, serve apenas para diversão e não paga prêmios.
+    O botão de bônus e algumas mensagens levam a ofertas de parceiros, destinadas a maiores de 18 anos
+    e sujeitas às regras de cada parceiro. Jogue com responsabilidade.
+  </div>
+  <div class="panel" id="contacts">
+    <b>Contato.</b> Dúvidas ou sugestões? Fale com a gente pelo Telegram.
+  </div>
+
+  <footer>© <span id="yr"></span> Tiger Games. Todos os direitos reservados.</footer>
+</div>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+
+<script>
+(function(){
+var cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
+var COLS=10,W,H,D,R,RH,MAXROW;
+var COLORS=['#ff1436','#ff9500','#00e05a','#0091ff','#8b2bff','#ff1fa0'];
+var grid=[],ball=null,next=0,cur=0,score=0,shots=0,aim=-Math.PI/2,running=true,anim=[];
+
+function fit(){
+  W=Math.min(420,window.innerWidth-16);
+  H=Math.min(window.innerHeight-96,Math.round(W*1.5));
+  cvs.width=W;cvs.height=H;
+  D=W/COLS;R=D/2;RH=D*0.866;
+  MAXROW=Math.floor((H-D*2.2-R)/RH);
+}
+function cw(row){return row%2===0?COLS:COLS-1;}
+function cx(row,col){return R+col*D+(row%2)*R;}
+function cy(row){return R+row*RH;}
+
+function init(){
+  fit();grid=[];score=0;shots=0;running=true;anim=[];
+  for(var r=0;r<MAXROW;r++){
+    grid[r]=[];
+    for(var c=0;c<cw(r);c++) grid[r][c]= r<5 ? (Math.random()*5|0) : -1;
+  }
+  cur=pick();next=pick();ball=null;
+  document.getElementById('over').style.display='none';
+  upd();
+}
+function pick(){
+  var s={},a=[];
+  for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++){var v=grid[r][c];if(v>=0&&!s[v]){s[v]=1;a.push(v);}}
+  if(!a.length)a=[0,1,2,3,4];
+  return a[Math.random()*a.length|0];
+}
+function upd(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('shots').textContent=shots;
+}
+function nb(r,c){
+  var o=r%2===0?[[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]]:[[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]];
+  var out=[];
+  for(var i=0;i<6;i++){var rr=r+o[i][0],cc=c+o[i][1];
+    if(rr>=0&&rr<grid.length&&cc>=0&&cc<cw(rr))out.push([rr,cc]);}
+  return out;
+}
+function cluster(r,c,col){
+  var st=[[r,c]],seen={},res=[];
+  while(st.length){var p=st.pop(),k=p[0]+'_'+p[1];
+    if(seen[k])continue;seen[k]=1;
+    if(grid[p[0]][p[1]]!==col)continue;
+    res.push(p);var n=nb(p[0],p[1]);
+    for(var i=0;i<n.length;i++)st.push(n[i]);}
+  return res;
+}
+function dropFloating(){
+  var mark={},st=[];
+  for(var c=0;c<cw(0);c++) if(grid[0][c]>=0){st.push([0,c]);mark['0_'+c]=1;}
+  while(st.length){var p=st.pop(),n=nb(p[0],p[1]);
+    for(var i=0;i<n.length;i++){var q=n[i],k=q[0]+'_'+q[1];
+      if(!mark[k]&&grid[q[0]][q[1]]>=0){mark[k]=1;st.push(q);}}}
+  var cnt=0;
+  for(var r=0;r<grid.length;r++)for(var c2=0;c2<grid[r].length;c2++)
+    if(grid[r][c2]>=0&&!mark[r+'_'+c2]){pop(r,c2,true);cnt++;}
+  return cnt;
+}
+function pop(r,c,fall){
+  anim.push({x:cx(r,c),y:cy(r),col:COLORS[grid[r][c]],t:0,f:fall?1:0,vy:fall?1:0});
+  grid[r][c]=-1;
+}
+function snap(x,y){
+  var br=Math.round((y-R)/RH);
+  var best=null,bd=1e9;
+  for(var r=Math.max(0,br-2);r<=Math.min(grid.length-1,br+2);r++){
+    for(var c=0;c<cw(r);c++){
+      if(grid[r][c]>=0)continue;
+      var dx=cx(r,c)-x,dy=cy(r)-y,d=dx*dx+dy*dy;
+      var ok=(r===0);
+      if(!ok){var n=nb(r,c);for(var i=0;i<n.length;i++)if(grid[n[i][0]][n[i][1]]>=0){ok=true;break;}}
+      if(ok&&d<bd){bd=d;best=[r,c];}
+    }
+  }
+  return best;
+}
+function place(x,y){
+  var p=snap(x,y);
+  if(!p){lose();return;}
+  grid[p[0]][p[1]]=cur;
+  var cl=cluster(p[0],p[1],cur);
+  if(cl.length>=3){
+    for(var i=0;i<cl.length;i++)pop(cl[i][0],cl[i][1],false);
+    score+=cl.length*10;
+    score+=dropFloating()*20;
+  }
+  shots++;
+  cur=next;next=pick();upd();
+  var left=0;
+  for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++)if(grid[r][c]>=0){
+    left++;
+    if(cy(r)+R>=H-D*1.6){lose();return;}
+  }
+  if(!left)win();
+  else if(shots%6===0)addRow();
+}
+function addRow(){
+  var last=grid.length-1,busy=false;
+  for(var c=0;c<grid[last].length;c++)if(grid[last][c]>=0)busy=true;
+  if(busy){lose();return;}
+  for(var r=grid.length-1;r>0;r--){
+    var row=[];
+    for(var c2=0;c2<cw(r);c2++){
+      var src=grid[r-1],v=(c2<src.length)?src[c2]:-1;row.push(v);
+    }
+    grid[r]=row;
+  }
+  grid[0]=[];
+  for(var c3=0;c3<cw(0);c3++)grid[0].push(Math.random()*5|0);
+}
+function lose(){running=false;end('Fim de jogo','Pontos: '+score);}
+function win(){running=false;end('Você venceu!','Tela limpa. Pontos: '+score);}
+function end(t,p){
+  document.getElementById('ot').textContent=t;
+  document.getElementById('op').textContent=p;
+  document.getElementById('over').style.display='flex';
+}
+function shoot(){
+  if(ball||!running)return;
+  var sp=D*0.55;
+  ball={x:W/2,y:H-D*0.9,vx:Math.cos(aim)*sp,vy:Math.sin(aim)*sp,col:cur};
+}
+function step(){
+  if(!ball)return;
+  var it=6;
+  for(var k=0;k<it;k++){
+    ball.x+=ball.vx/it;ball.y+=ball.vy/it;
+    if(ball.x<R){ball.x=R;ball.vx*=-1;}
+    if(ball.x>W-R){ball.x=W-R;ball.vx*=-1;}
+    if(ball.y<R){place(ball.x,ball.y);ball=null;return;}
+    for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++){
+      if(grid[r][c]<0)continue;
+      var dx=cx(r,c)-ball.x,dy=cy(r)-ball.y;
+      if(dx*dx+dy*dy<D*D*0.9){place(ball.x,ball.y);ball=null;return;}
+    }
+  }
+}
+function circle(x,y,rad,col){
+  var g=ctx.createRadialGradient(x-rad*0.3,y-rad*0.35,rad*0.05,x,y,rad);
+  g.addColorStop(0,col);g.addColorStop(.75,col);g.addColorStop(1,'rgba(0,0,0,.35)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,6.284);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.beginPath();ctx.ellipse(x-rad*0.32,y-rad*0.38,rad*0.24,rad*0.17,-0.7,0,6.284);ctx.fill();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.moveTo(0,H-D*1.6);ctx.lineTo(W,H-D*1.6);ctx.stroke();ctx.setLineDash([]);
+  for(var r=0;r<grid.length;r++)for(var c=0;c<grid[r].length;c++)
+    if(grid[r][c]>=0)circle(cx(r,c),cy(r),R-1,COLORS[grid[r][c]]);
+  for(var i=anim.length-1;i>=0;i--){
+    var a=anim[i];a.t+=0.08;
+    if(a.f){a.vy+=1.2;a.y+=a.vy;}
+    ctx.globalAlpha=Math.max(0,1-a.t);
+    circle(a.x,a.y,(R-1)*(a.f?1:1+a.t),a.col);
+    ctx.globalAlpha=1;
+    if(a.t>1||a.y>H+40)anim.splice(i,1);
+  }
+  if(running&&!ball){
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.setLineDash([4,8]);
+    ctx.beginPath();ctx.moveTo(W/2,H-D*0.9);
+    ctx.lineTo(W/2+Math.cos(aim)*H*0.55,H-D*0.9+Math.sin(aim)*H*0.55);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  if(ball)circle(ball.x,ball.y,R-1,COLORS[ball.col]);
+  else if(running)circle(W/2,H-D*0.9,R-1,COLORS[cur]);
+  circle(W/2-D*1.5,H-D*0.7,R*0.6,COLORS[next]);
+}
+function loop(){step();draw();requestAnimationFrame(loop);}
+
+function aimAt(e){
+  var rc=cvs.getBoundingClientRect();
+  var t=e.touches?e.touches[0]:e;
+  var x=t.clientX-rc.left,y=t.clientY-rc.top;
+  var a=Math.atan2(y-(H-D*0.9),x-W/2);
+  if(a>-0.15)a=(x<W/2)?-Math.PI+0.15:-0.15;
+  aim=a;
+}
+cvs.addEventListener('mousemove',aimAt);
+cvs.addEventListener('touchmove',function(e){e.preventDefault();aimAt(e);},{passive:false});
+cvs.addEventListener('touchstart',function(e){e.preventDefault();aimAt(e);shoot();},{passive:false});
+cvs.addEventListener('click',function(e){aimAt(e);shoot();});
+document.getElementById('rst').addEventListener('click',init);
+window.addEventListener('resize',function(){if(!running)init();});
+
+init();loop();
+})();
+</script>
+</body>
+</html>
